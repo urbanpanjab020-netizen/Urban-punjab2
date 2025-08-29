@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Urban Panjab — Streetwear</title>
+
+  <style>
+    .cart-summary {
+      border: none;
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 20px;
+      background: linear-gradient(145deg, #1e1e28, #15161d);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+    .cart-summary h3 {
+      margin-bottom: 12px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffd400;
+      border-bottom: 1px solid #333;
+      padding-bottom: 6px;
+    }
+    .cart-summary .line {
+      display: flex;
+      justify-content: space-between;
+      margin: 8px 0;
+      font-size: 15px;
+    }
+    .cart-summary .line_total {
+      font-weight: bold;
+      font-size: 16px;
+      border-top: 1px solid #333;
+      margin-top: 12px;
+      padding-top: 10px;
+      color: #ffd400;
+    }
+
+    .cart-summary h3 { color:#333;border-bottom:1px solid #ddd;padding-bottom:5px;margin-bottom:10px;font-size:18px }
+    .cart-summary .line { color:#555;margin:6px 0;font-size:15px }
+    .cart-summary .line_total { color:#000;border-top:1px solid #ddd;margin-top:10px;padding-top:8px;font-size:16px;font-weight:bold }
+  </style>
+
+  <!-- Razorpay Checkout -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{ --bg:#0b0b0f; --card:#11131a; --muted:#9aa3af; --text:#f6f7fb; --brand:#ffd400; }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,#0b0b0f,#11131a 40%,#0b0b0f);color:var(--text);}
+    a{color:inherit;text-decoration:none}
+    .container{max-width:1050px;margin:0 auto;padding:18px}
+
+    /* Header */
+    header{position:sticky;top:0;z-index:50;background:rgba(11,11,15,.85);backdrop-filter:blur(8px);border-bottom:1px solid #1b1e27}
+    .nav{display:flex;align-items:center;gap:16px;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand img{width:42px;height:42px;border-radius:10px;object-fit:cover;background:#222}
+    .brand h1{font-size:22px;letter-spacing:.5px;margin:0;font-weight:800}
+    .tag{font-size:12px;color:var(--muted)}
+    .cart-pill{background:#191c25;border:1px solid #252a35;padding:8px 12px;border-radius:999px;display:flex;gap:10px;align-items:center}
+    .pill-dot{width:8px;height:8px;border-radius:999px;background:var(--brand)}
+
+    /* Grid */
+    .grid{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    @media (min-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+    .card{background:var(--card);border:1px solid #1b1e27;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+    .card{ transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .card:hover{ transform: translateY(-6px) scale(1.02); box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+
+    .img-wrap{aspect-ratio:1/1;display:block;position:relative;background:#0f1118;cursor:zoom-in}
+    .img-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .card .meta{padding:14px 14px 10px}
+    .title{font-weight:700;font-size:16px;margin:0}
+    .price{color:#cdd5e0;font-weight:600;margin-top:6px}
+
+    .btn{display:inline-flex;align-items:center;justify-content:center;border:none;background:linear-gradient(90deg,#ffd400,#ffb800);color:#000;border-radius:14px;padding:12px 16px;font-weight:700;cursor:pointer;transition:0.3s ease-in-out;box-shadow:0 4px 12px rgba(255,212,0,0.3)}
+    .btn:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 6px 18px rgba(255,212,0,0.45)}
+    .btn.brand{background:linear-gradient(90deg,#ffd400,#ffb800);color:#121212;border:none}
+    .btn.ghost{background:#25D366;color:#fff;font-weight:600}
+    .btn.ghost:hover{background:#1DA851}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+
+    /* Sections */
+    section{display:none}
+    section.active{display:block}
+    h2{font-size:20px;margin:10px 0 14px;font-weight:800}
+    .sub{color:var(--muted);font-size:13px}
+
+    /* Forms */
+    label{font-size:13px;color:#cfd6e3}
+    input,select,textarea{width:100%;background:#0f1218;border:1px solid #1e2330;color:#e8ecf7;border-radius:12px;padding:12px 12px;font-size:14px;outline:none}
+    input:focus,select:focus,textarea:focus{border-color:#334155}
+    .form-grid{display:grid;gap:12px;grid-template-columns:1fr}
+    @media(min-width:700px){.form-grid{grid-template-columns:1fr 1fr}}
+    .footer{display:flex;gap:16px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:13px;margin-top:24px;border-top:1px solid #1b1e27;padding-top:18px}
+
+    .inline-list{display:flex;flex-direction:column;gap:12px}
+    .line{display:flex;align-items:center;justify-content:space-between;border:1px dashed #252a35;background:#0f1218;padding:10px 12px;border-radius:12px}
+
+    .hidden{display:none}
+
+    /* Zoom overlay */
+    #zoomOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:999;justify-content:center;align-items:center}
+    #zoomOverlay img{max-width:90%;max-height:90%;border-radius:12px;box-shadow:0 0 20px #000}
+    #zoomClose{position:fixed;top:14px;right:14px;background:#0008;border:1px solid #333;padding:8px 12px;border-radius:10px;color:#fff;font-weight:600}
+
+    /* Custom modal */
+    #modalOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:1000;justify-content:center;align-items:center;padding:18px}
+    .modal-card{background:var(--card);border:1px solid #1b1e27;border-radius:16px;max-width:420px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:18px}
+    .modal-title{font-weight:800;font-size:16px;margin-bottom:6px}
+    .modal-body{color:#cdd5e0;font-size:14px;margin-bottom:12px}
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <img id="logoImg" alt="Urban Panjab logo" src="https://i.ibb.co/1GkVjXqP/IMG-20250827-120403.webp">
+        <div>
+          <h1>Urban Panjab</h1>
+          <div class="tag">Made in Kharar • Mohali</div>
+        </div>
+      </div>
+      <div class="cart-pill"><span class="pill-dot"></span> <span id="cartCount">0</span> items</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- PRODUCTS -->
+    <section id="screen-products" class="active">
+      <h2>Featured T-Shirts</h2>
+      <div class="sub">Premium 210-300 GSM cotton. Fast-drying prints. All at ₹499.</div>
+      <div id="productGrid" class="grid" aria-live="polite"></div>
+      <div style="margin-top:18px" class="row">
+        <button class="btn brand" onclick="goTo('address')">Checkout</button>
+        <a class="btn ghost" href="https://wa.me/919915713195" target="_blank">WhatsApp</a>
+      </div>
+    </section>
+
+    <!-- ADDRESS -->
+    <section id="screen-address">
+      <h2>Delivery Details</h2>
+      <form class="form-grid" style="margin-top:12px">
+        <div>
+          <label>Full Name</label>
+          <input id="name" placeholder="Your name" required />
+          <small id="nameError" style="color:red;display:none;">⚠️ Please enter your name</small>
+        </div>
+
+        <div>
+          <label>Phone</label>
+          <input id="phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" placeholder="10-digit number" autocomplete="tel" required />
+          <small id="phoneError" style="color:red;display:none;">⚠️ Enter valid 10-digit number</small>
+        </div>
+
+        <div>
+          <label>Address</label>
+          <textarea id="address" placeholder="House No, Street, City" autocomplete="address-line1" required></textarea>
+          <small id="addressError" style="color:red;display:none;">⚠️ Please enter your address</small>
+        </div>
+
+        <div>
+          <label>Pincode</label>
+          <input id="pincode" inputmode="numeric" pattern="[0-9]{6}" placeholder="6-digit Pincode" required />
+          <small id="pincodeError" style="color:red;display:none;">⚠️ Enter valid 6-digit pincode</small>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:20px;">
+          <button type="button" onclick="goBack()" style="flex:1; padding:12px; background:#333; color:#fff; border:none; border-radius:8px; font-size:16px;">← Back</button>
+          <button type="button" onclick="validateAddressForm()" style="flex:1; padding:12px; background:#facc15; color:#000; border:none; border-radius:8px; font-size:16px; font-weight:bold;">Proceed to Payment</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- PAYMENT -->
+    <section id="screen-payment">
+      <h2>Payment Method</h2>
+      <div class="sub">UPI only • COD unavailable</div>
+      <div style="margin:12px 0">
+        <select id="paymentMethod">
+          <option value="Gpay">GPay</option>
+          <option value="Paytm">Paytm</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="btn" onclick="goBack()">Back</button>
+        <button class="btn brand" onclick="payNow()">Pay Now</button>
+      </div>
+
+      <div class="footer" style="margin-top:18px">
+        <span>📧 urbanpanjab020@gmail.com</span>
+        <a href="https://wa.me/919915713195" target="_blank">WhatsApp</a>
+        <a href="https://www.instagram.com/urban_panjab_/" target="_blank">@urban_panjab_</a>
+        <span>📍 Golden City, near APJ School, Kharar, Mohali (Punjab) — 140301</span>
+      </div>
+    </section>
+
+    <!-- CONFIRM -->
+    <section id="screen-confirm">
+      <h2>Order placed (almost) ✅</h2>
+      <div class="sub">Your details have been recorded. If you haven't paid yet, please go back and complete the UPI payment.</div>
+      <div class="inline-list" style="margin-top:14px">
+        <div class="line"><span>Total</span><strong id="confirmTotal">₹0</strong></div>
+        <a id="waLink" class="btn" target="_blank">Open WhatsApp</a>
+        <button class="btn brand" onclick="goTo('products')">Back to shop</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ZOOM OVERLAY -->
+  <div id="zoomOverlay" aria-hidden="true">
+    <button id="zoomClose" onclick="closeZoom()">Close ✕</button>
+    <img id="zoomImg" src="" alt="Zoomed preview">
+  </div>
+
+  <!-- CUSTOM MODAL -->
+  <div id="modalOverlay" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-title">Heads up</div>
+      <div id="modalMsg" class="modal-body">Message</div>
+      <div class="row"><button class="btn brand" onclick="closeModal()">OK</button></div>
+    </div>
+  </div>
+
+  <!-- ================== SCRIPTS (NO UI CHANGE) ================== -->
+  <script>
+    // ====== STATE ======
+    let PRODUCTS = [];        // <- Google Sheet se aaega
+    let cart = [];
+    let historyStack = ['products'];
+
+    // ====== GOOGLE SHEET FETCH ======
+    const SHEET_URL = "https://opensheet.elk.sh/1_JajnSuYL09zAho9hCHSIMc3CIMf1hQFe-nhZoQelms/Sheet1";
+
+    // Sheet -> PRODUCTS
+    fetch(SHEET_URL)
+      .then(res => res.json())
+      .then(data => {
+        PRODUCTS = data.map(row => ({
+          id: String(row.ID || row.Id || row.id || '').trim(),
+          name: String(row.NAME || row.Name || row.name || ''),
+          price: parseInt(row.PRICE || row.Price || 0, 10),
+          img: String(row.IMG || row.Image || row.img || ''),
+          S: parseInt(row.S || 0, 10),
+          M: parseInt(row.M || 0, 10),
+          L: parseInt(row.L || 0, 10),
+          XL: parseInt(row.XL || 0, 10)
+        }));
+        renderProducts();
+      })
+      .catch(err => {
+        console.error("Sheet fetch error:", err);
+        document.getElementById('productGrid').innerHTML =
+          '<article class="card"><div class="meta"><div class="title">No products found</div><div class="price">Please check Google Sheet</div></div></article>';
+      });
+
+    // ====== PRODUCTS RENDER ======
+    function renderProducts(){
+      const grid = document.getElementById('productGrid');
+      if(!Array.isArray(PRODUCTS) || PRODUCTS.length===0){
+        grid.innerHTML = `
+          <article class="card">
+            <div class="meta">
+              <div class="title">No products found</div>
+              <div class="price">Please check Google Sheet</div>
+            </div>
+          </article>`;
+        return;
+      }
+
+      grid.innerHTML = PRODUCTS.map(p => `
+        <article class="card">
+          <a class="img-wrap" href="#" onclick="openZoom('${p.img}');return false;">
+            <img src="${p.img}" alt="${p.name}" loading="lazy">
+          </a>
+          <div class="meta">
+            <div class="title">${p.name}</div>
+
+            <div class="row" style="margin-top:10px;align-items:center;justify-content:space-between">
+              <span class="price">₹${p.price}</span>
+            </div>
+
+            <div class="row" style="margin:8px 0">
+              <label for="size-${p.id}">Size: </label>
+              <select id="size-${p.id}">
+                <option value="">Select</option>
+                <option value="S">S</option>
+                <option value="M">M</option>
+                <option value="L">L</option>
+                <option value="XL">XL</option>
+              </select>
+            </div>
+
+            <div class="row">
+              <button class="btn" onclick="addToCart('${p.id}')">Add to Cart</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // ====== CART ======
+    function addToCart(pid){
+      const p = PRODUCTS.find(x => x.id === pid);
+      if(!p) return;
+
+      const sizeSelect = document.getElementById(`size-${p.id}`);
+      const size = sizeSelect ? sizeSelect.value : "";
+      if(!size){
+        openModal("⚠️ Please select a size");
+        return;
+      }
+
+      // stock check
+      const available = p[size] || 0;
+      const existing = cart.find(x => x.id === p.id && x.size === size);
+      const currentQty = existing ? existing.qty : 0;
+
+      if(currentQty + 1 > available){
+        openModal(`⚠️ Only ${available} left in stock for size ${size}`);
+        return;
+      }
+
+      if(existing){
+        existing.qty += 1;
+      }else{
+        cart.push({id:p.id, name:p.name, price:p.price, size:size, qty:1});
+      }
+
+      updateCartUI();
+    }
+
+    function updateCartUI(){
+      const count = cart.reduce((n,i)=>n+i.qty,0);
+      document.getElementById('cartCount').textContent = count;
+    }
+
+    // ====== ADDRESS VALIDATION ======
+    function validateAddressForm(){
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const address = document.getElementById('address').value.trim();
+      const pincode = document.getElementById('pincode').value.trim();
+
+      document.getElementById('nameError').style.display = name ? 'none' : 'block';
+      document.getElementById('phoneError').style.display = /^[0-9]{10}$/.test(phone) ? 'none' : 'block';
+      document.getElementById('addressError').style.display = address ? 'none' : 'block';
+      document.getElementById('pincodeError').style.display = /^[0-9]{6}$/.test(pincode) ? 'none' : 'block';
+
+      if(name && /^[0-9]{10}$/.test(phone) && address && /^[0-9]{6}$/.test(pincode)){
+        goTo('payment');
+      }
+    }
+
+    // ====== NAVIGATION ======
+    function goTo(name){
+      historyStack.push(name);
+      history.pushState({}, "");
+      document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+      document.getElementById('screen-'+name).classList.add('active');
+      if(name==='address') updateCartUI();
+    }
+
+    function goBack(){
+      historyStack.pop();
+      const prev = historyStack[historyStack.length-1] || 'products';
+      document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+      document.getElementById('screen-'+prev).classList.add('active');
+    }
+
+    // ====== PAYMENT (Dummy + Razorpay) ======
+    function payNow(){
+      const total = cart.reduce((s,i)=> s + i.price*i.qty, 0);
+      if(total <= 0){ openModal('⚠️ Your cart is empty.'); return; }
+
+      const m = document.getElementById('modalOverlay');
+      m.style.display = 'flex';
+      m.setAttribute('aria-hidden','false');
+
+      document.getElementById('modalMsg').innerHTML = `
+        <b>Pay ₹${total}</b><br>
+        <button onclick="startPayment(${total})" style="margin-top:12px;padding:10px 16px;border:none;background:#facc15;color:#000;font-weight:600;border-radius:8px;cursor:pointer;">
+          Pay with Razorpay
+        </button>`;
+    }
+
+    function startPayment(total){
+      var options = {
+        "key": "rzp_test_xxxxx",
+        "amount": total * 100,
+        "currency": "INR",
+        "name": "Urban Panjab",
+        "description": "Order Payment",
+        "handler": function (response){
+          closeModal();
+          openModal("✅ Payment successful! ID: " + response.razorpay_payment_id);
+          document.getElementById('confirmTotal').textContent = "₹"+total;
+          document.getElementById('waLink').href = "https://wa.me/919915713195?text=Order%20placed%20of%20₹"+total;
+          goTo('confirm');
+        },
+        "theme": {"color": "#ffd400"}
+      };
+      var rzp1 = new Razorpay(options);
+      try{ rzp1.open(); }catch(e){ openModal("❌ Payment init error."); }
+    }
+
+    // ====== ZOOM ======
+    function openZoom(src){
+      const overlay = document.getElementById('zoomOverlay');
+      document.getElementById('zoomImg').src = src;
+      overlay.style.display = 'flex';
+      overlay.setAttribute('aria-hidden','false');
+    }
+    function closeZoom(){
+      const overlay = document.getElementById('zoomOverlay');
+      overlay.style.display = 'none';
+      overlay.setAttribute('aria-hidden','true');
+      document.getElementById('zoomImg').src = '';
+    }
+    document.getElementById('zoomOverlay').addEventListener('click',(e)=>{ if(e.target.id==='zoomOverlay') closeZoom(); });
+    document.addEventListener('keydown',(e)=>{ if(e.key==='Escape') closeZoom(); });
+
+    // ====== MODAL ======
+    function openModal(message){
+      document.getElementById('modalMsg').textContent = message;
+      const m = document.getElementById('modalOverlay');
+      m.style.display = 'flex';
+      m.setAttribute('aria-hidden','false');
+    }
+    function closeModal(){
+      const m = document.getElementById('modalOverlay');
+      m.style.display = 'none';
+      m.setAttribute('aria-hidden','true');
+    }
+
+    // ====== BACK BUTTON HANDLING ======
+    window.addEventListener('popstate', () => {
+      if (historyStack.length > 1) {
+        historyStack.pop();
+        const prev = historyStack[historyStack.length - 1];
+        document.querySelectorAll('main section').forEach(s => s.classList.remove('active'));
+        document.getElementById('screen-' + prev).classList.add('active');
+      } else {
+        goTo('products');
+      }
+    });
+  </script>
+</body>
+</html>
